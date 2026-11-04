@@ -6,10 +6,6 @@ import {
   PieChart, Pie, Legend,
 } from 'recharts'
 
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const MODEL = 'llama-3.3-70b-versatile'
-const API_KEY = import.meta.env.VITE_GROQ_API_KEY
-
 const TYPE_ICONS = { spark: '⚡', architect: '🏛️', mapper: '🗺️', storyteller: '📖' }
 const TYPE_NAMES = { spark: 'The Spark', architect: 'The Architect', mapper: 'The Mapper', storyteller: 'The Storyteller' }
 
@@ -25,32 +21,15 @@ function assignTypeKey({ modality, overwhelm_threshold, processing_order }) {
 }
 
 async function groqCall(systemPrompt, userContent) {
-  const res = await fetch(GROQ_URL, {
+  const res = await fetch('/api/groq', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userContent },
-      ],
-      temperature: 0.7,
-      max_tokens: 2048,
-    }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ systemPrompt, userContent }),
   })
-  if (!res.ok) {
-    const err = await res.text()
-    throw new Error(`Groq API error ${res.status}: ${err}`)
-  }
-  const data = await res.json()
-  return data.choices[0].message.content
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
+  return data.content
 }
-
-mermaid.initialize({ startOnLoad: false, theme: 'dark', themeVariables: { darkMode: true, background: '#1a1a1a', primaryColor: '#7c3aed', primaryTextColor: '#e2e8f0', lineColor: '#7c3aed', secondaryColor: '#1f1a2e', tertiaryColor: '#0f0f0f' } })
-
 
 function MermaidDiagram({ code }) {
   const ref = useRef(null)
@@ -360,6 +339,9 @@ Return only the transformed content — no preamble, no meta-commentary.`
             value={input}
             onChange={e => setInput(e.target.value)}
           />
+          <p className="mt-2 text-xs text-slate-600">
+            🔒 Your text is sent to Groq's AI to be transformed. MindMesh doesn't save it.
+          </p>
           <button
             onClick={handleTransform}
             disabled={!input.trim() || status === 'scoring' || status === 'transforming'}
@@ -404,7 +386,7 @@ Return only the transformed content — no preamble, no meta-commentary.`
             <div className="p-4 rounded-xl bg-[#1a0f0f] border border-red-900/40 text-red-400 text-sm">
               <strong>Error:</strong> {error}
               <br />
-              <span className="text-xs text-slate-500 mt-1 block">Check that VITE_GROQ_API_KEY is set in your .env file.</span>
+              <span className="text-xs text-slate-500 mt-1 block">Check that GROQ_API_KEY is set on the server (.env locally, or Vercel environment variables).</span>
             </div>
           )}
 

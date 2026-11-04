@@ -118,10 +118,18 @@ src/
 
 ```bash
 npm install
-echo "VITE_GROQ_API_KEY=your_groq_key_here" > .env
+echo "GROQ_API_KEY=your_groq_key_here" > .env
 npm run dev
 ```
 
 You can get a free key at https://console.groq.com. Other scripts: `npm run build` and `npm run preview`.
 
-> ⚠️ **Security note:** any `VITE_` variable is built into the client JavaScript, so the Groq key is visible to anyone using the deployed site. For production, send requests through a server-side proxy such as a Vercel serverless function.
+### How the API key is kept private
+
+The browser never talks to Groq directly. It sends requests to `/api/groq`, a Vercel serverless function ([api/groq.js](api/groq.js)) that adds the key on the server. During `npm run dev`, a small Vite plugin in `vite.config.js` serves the same handler locally. The model and generation settings are fixed on the server, and each request is limited to 60,000 characters.
+
+**Deploying to Vercel:** add `GROQ_API_KEY` under *Project → Settings → Environment Variables*. Don't use a `VITE_` prefix, because Vite builds any `VITE_` variable into the public JavaScript.
+
+## Privacy
+
+MindMesh has no accounts and no database. Text you transform is sent to Groq to be processed and isn't saved by MindMesh. Only your theme and dyslexia-mode preferences are kept, in your browser's `localStorage`.

@@ -63,7 +63,7 @@ export default function Landing({ onStart }) {
         {/* Trust bar */}
         <div className="mt-16 flex gap-8 text-slate-600 text-xs font-medium">
           <span>⚡ Instant results</span>
-          <span>🔒 Nothing stored</span>
+          <span>🔒 No account needed</span>
           <span>✦ AI-powered</span>
         </div>
       </div>
