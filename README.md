@@ -74,19 +74,7 @@ A toggle in the transformer output (your choice is remembered in `localStorage`)
 
 ---
 
-## Is it AI-based?
 
-**Yes.** All content analysis and rewriting uses **Llama 3.3 70B** (`llama-3.3-70b-versatile`) through the **Groq API**. Each transformation makes up to 7 LLM calls:
-
-1. Cognitive load score
-2. Profile-adapted rewrite
-3. Key takeaways (runs alongside 2)
-4. Diagram description → Mermaid code (only if the rewrite includes a diagram)
-5–7. Concept map, concept importance and content breakdown (visual learners only, run in parallel)
-
-The quiz and learner-type assignment are **rule-based**, not AI.
-
----
 
 ## Tech stack
 
@@ -122,13 +110,8 @@ echo "GROQ_API_KEY=your_groq_key_here" > .env
 npm run dev
 ```
 
-You can get a free key at https://console.groq.com. Other scripts: `npm run build` and `npm run preview`.
 
-### How the API key is kept private
 
-The browser never talks to Groq directly. It sends requests to `/api/groq`, a Vercel serverless function ([api/groq.js](api/groq.js)) that adds the key on the server. During `npm run dev`, a small Vite plugin in `vite.config.js` serves the same handler locally. The model and generation settings are fixed on the server, and each request is limited to 60,000 characters.
-
-**Deploying to Vercel:** add `GROQ_API_KEY` under *Project → Settings → Environment Variables*. Don't use a `VITE_` prefix, because Vite builds any `VITE_` variable into the public JavaScript.
 
 ## Privacy
 
